@@ -1134,7 +1134,7 @@
       // ============================================================
       // 4. 3D GALAXY PARTICLE SYSTEM (Tree / Heart / Saturn Ring)
       // ============================================================
-      const MAIN_COUNT = 2400;
+      const MAIN_COUNT = 4600;
       const FLOOR_COUNT = 340;
       const SNOW_COUNT = 130;
       const BG_STAR_COUNT = 220;
@@ -1153,14 +1153,14 @@
 
         for (let i = 0; i < MAIN_COUNT; i++) {
           // --- 1. TREE TARGET ---
-          const isRibbon = i < 420;
-          const isOrnament = !isRibbon && i < 560;
+          const isRibbon = i < 680;
+          const isOrnament = !isRibbon && i < 890;
           let tx, ty, tz, size, colorIdx;
 
           if (isRibbon) {
             // Double helix luminous silk ribbon wrapping the tree
             const strand = i % 2;
-            const u = (i / 420);
+            const u = (i / 680);
             const turns = 5.5;
             const angle = u * Math.PI * 2 * turns + strand * Math.PI;
             const radius = (1 - u) * (maxRadius * 1.05) + 4;
@@ -1182,11 +1182,13 @@
             colorIdx = 2 + (i % 4);
           } else {
             // Conifer tiered galaxy branches
-            const u = Math.pow(Math.random(), 0.56);
+            const u = Math.pow(Math.random(), 1.12);
             const tierWave = 1 + 0.14 * Math.sin(u * Math.PI * 14);
-            const shell = 0.35 + 0.65 * Math.sqrt(Math.random());
+            const shell = Math.random() < 0.72
+              ? 0.78 + 0.22 * Math.random()
+              : 0.76 * Math.sqrt(Math.random());
             const angle = u * Math.PI * 16 + Math.random() * Math.PI * 2;
-            const radius = (1 - u) * maxRadius * tierWave * shell;
+            const radius = (1 - u) * maxRadius * tierWave * shell * (1 + 0.055 * Math.cos(9 * angle + 22 * u));
             tx = Math.cos(angle) * radius;
             tz = Math.sin(angle) * radius;
             ty = (u - 0.5) * treeHeight + (Math.random() - 0.5) * 14;
@@ -1469,7 +1471,7 @@
 
       let rotY = 0;
       let rotVelY = 0.0055;
-      let tiltX = 0.14;
+      const baseTilt = 0.21;
       let isDragging = false;
       let pointerDownX = 0;
       let pointerDownY = 0;
@@ -1569,11 +1571,12 @@
         const centerX = isWide ? width * 0.58 : width * 0.5;
         const centerY = isWide ? height * 0.48 : height * 0.52;
         const scaleFit = Math.min(width / (isWide ? 980 : 540), height / 640);
-        const fov = 720 * Math.max(0.68, Math.min(1.25, scaleFit));
-        const camDist = 660;
+        const fov = 644 * Math.max(0.68, Math.min(1.25, scaleFit));
+        const camDist = 590;
 
         const cosY = Math.cos(rotY);
         const sinY = Math.sin(rotY);
+        const tiltX = baseTilt + 0.044 * Math.sin(t * 0.45);
         const cosX = Math.cos(tiltX);
         const sinX = Math.sin(tiltX);
 
@@ -1652,11 +1655,14 @@
           const sx = centerX + rx * p;
           const sy = centerY - ry * p;
 
-          const twinkle = 0.52 + 0.48 * Math.sin(t * pt.twinkleSpeed + pt.phase);
-          const depthAlpha = Math.max(0.18, Math.min(1, (depth - 220) / 520));
-          const drawSize = pt.baseSize * p * (pt.isOrnament ? 3.8 : 2.75) * (0.85 + 0.25 * twinkle);
-
-          ctx.globalAlpha = Math.min(0.92, twinkle * depthAlpha * (pt.isRibbon ? 0.86 : 0.76));
+          // Negative camera-space Z faces the viewer. Shade each tier locally.
+          const front = Math.max(0, Math.min(1, 0.5 - 0.5 * rz0 / Math.sqrt(x*x + z*z + 900)));
+          const light = front * front * (3 - 2 * front);
+          const twinkle = 0.74 + 0.26 * Math.sin(t * pt.twinkleSpeed + pt.phase);
+          const emphasis = pt.isOrnament ? 3.85 : (pt.isRibbon ? 3.05 : 2.64);
+          const drawSize = pt.baseSize * p * emphasis * (0.78 + 0.32 * light) * (0.9 + 0.15 * twinkle);
+          const depthAlpha = 0.14 + 0.86 * light;
+          ctx.globalAlpha = twinkle * depthAlpha * (pt.isRibbon || pt.isOrnament ? 0.98 : 0.83);
           const sprite = glowSprites[pt.colorIdx % glowSprites.length];
           ctx.drawImage(sprite, sx - drawSize / 2, sy - drawSize / 2, drawSize, drawSize);
         }
