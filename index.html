@@ -670,11 +670,6 @@
       <span id="displayTo">To  嘻嘻雨同学</span>
     </div>
     <p class="hero-subtitle" id="displaySubtitle">星河万里，不及你眼底微光 · 这一棵树只为你亮起</p>
-    <div class="love-counter-pill" id="loveCounterPill">
-      <span>与你相爱的第</span>
-      <strong id="loveDays">12</strong>
-      <span>天</span>
-    </div>
   </header>
 
   <!-- Top Right Quick Actions -->
@@ -958,7 +953,6 @@
       const displayTitle = document.getElementById('displayTitle');
       const displayTo = document.getElementById('displayTo');
       const displaySubtitle = document.getElementById('displaySubtitle');
-      const loveDaysEl = document.getElementById('loveDays');
       const badgeText = document.getElementById('badgeText');
       const toastEl = document.getElementById('toast');
 
@@ -1028,7 +1022,6 @@
         displayTo.textContent = config.toName || 'To 我最爱的女孩';
         displaySubtitle.textContent = config.subtitle || '';
         const days = computeLoveDays(config.anniversary);
-        loveDaysEl.textContent = String(days);
         letterModalTitle.textContent = (config.toName ? config.toName + ' 的专属圣诞信' : '写给最爱的你');
         letterModalDate.textContent = '我们相爱的第 ' + days + ' 天 · SU7 专属彩蛋';
         letterSignText.textContent = config.signature || '—— 永远爱你的我';
