@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-gemini-color-scheme-managed="" data-theme="light" style="color-scheme: light dark; overscroll-behavior: auto; --accent: #ff5ca8; --accent-2: #ffb8dc; --accent-glow: rgba(255, 92, 168, 0.48);"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>星河赴你 · SU7 专属定制圣诞树</title>
+  <style>
+    :root {
+      --accent: #d98cff;
+      --accent-2: #ff85c0;
+      --accent-glow: rgba(217, 140, 255, 0.45);
+      --glass-bg: rgba(14, 12, 26, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8f6ff;
+      --text-sub: rgba(240, 232, 255, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04030a;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #stage:active {
+      cursor: grabbing;
+    }
+
+    /* Ambient vignette overlay */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 48%, transparent 38%, rgba(4, 2, 12, 0.58) 100%),
+        linear-gradient(180deg, rgba(5, 3, 14, 0.35) 0%, transparent 22%, transparent 78%, rgba(5, 3, 14, 0.52) 100%);
+      z-index: 2;
+    }
+
+    /* Hero Greeting Overlay (Left-aligned on wide SU7 screen, top-centered on mobile) */
+    .hero-overlay {
+      position: fixed;
+      top: clamp(20px, 5.5vh, 52px);
+      left: clamp(20px, 4.5vw, 64px);
+      z-index: 10;
+      pointer-events: none;
+      max-width: min(460px, 86vw);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .su7-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .su7-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent), 0 0 18px var(--accent-2);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+
+    .hero-title {
+      font-family: "Snell Roundhand", "Zapfino", "Brush Script MT", "Segoe Script", "Georgia", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(34px, 4.6vw, 64px);
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #ffffff 10%, var(--accent) 55%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 22px var(--accent-glow));
+      margin-bottom: 8px;
+    }
+
+    .hero-to {
+      font-size: clamp(16px, 1.8vw, 24px);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #fff;
+      text-shadow: 0 2px 18px var(--accent-glow);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(12px, 1.15vw, 15px);
+      color: var(--text-sub);
+      letter-spacing: 0.12em;
+      line-height: 1.6;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .love-counter-pill {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(14, 11, 28, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .love-counter-pill strong {
+      font-size: 18px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fff, var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top-right quick actions */
+    .top-actions {
+      position: fixed;
+      top: clamp(16px, 3.5vh, 32px);
+      right: clamp(16px, 3.5vw, 36px);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.45s ease;
+    }
+
+    .icon-btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+      background: rgba(217, 140, 255, 0.18);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Dock — Car-screen touch friendly */
+    .bottom-dock {
+      position: fixed;
+      bottom: clamp(14px, 3.2vh, 30px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .bottom-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dock-btn {
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .dock-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .dock-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(217, 140, 255, 0.34), rgba(255, 133, 192, 0.28));
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .theme-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 6px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+    }
+
+    .swatch:hover {
+      transform: scale(1.14);
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.18);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    /* Cinema / Clean Car Mode */
+    body.cinema-mode .top-actions,
+    body.cinema-mode .bottom-dock,
+    body.cinema-mode .hint-chip {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .exit-cinema-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 30;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(12, 10, 24, 0.45);
+      color: rgba(255, 255, 255, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    body.cinema-mode .exit-cinema-btn {
+      display: inline-flex;
+    }
+
+    /* Subtle Interaction Hint */
+    .hint-chip {
+      position: fixed;
+      bottom: clamp(68px, 10.5vh, 92px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(10, 8, 22, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.56);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 2, 12, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Love Letter Modal */
+    .letter-card {
+      width: min(520px, 94vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(28, 18, 48, 0.92), rgba(12, 10, 24, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72), 0 0 40px var(--accent-glow);
+      padding: 28px 28px 24px;
+      position: relative;
+      animation: modalPop 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    @keyframes modalPop {
+      from { transform: translateY(16px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .letter-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .letter-heart-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px var(--accent-glow);
+      font-size: 18px;
+    }
+
+    .letter-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .letter-date-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .letter-body {
+      font-size: 15px;
+      line-height: 1.9;
+      color: rgba(255, 250, 255, 0.92);
+      white-space: pre-wrap;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-height: 120px;
+      margin-bottom: 18px;
+      user-select: text;
+    }
+
+    .letter-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .letter-sign {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-style: italic;
+    }
+
+    .primary-btn {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #14081f;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 24px var(--accent-glow);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .primary-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease;
+    }
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Customize Drawer */
+    .custom-card {
+      width: min(560px, 95vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      background: linear-gradient(165deg, rgba(20, 16, 38, 0.96), rgba(10, 9, 20, 0.97));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.78);
+      padding: 24px;
+      position: relative;
+      animation: modalPop 0.3s ease;
+    }
+
+    .custom-heading {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .custom-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      color: var(--text-sub);
+      letter-spacing: 0.04em;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .form-field textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .custom-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(20, 16, 38, 0.92);
+      border: 1px solid var(--accent);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 18px var(--accent-glow);
+      color: #fff;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .hero-overlay {
+        top: 66px;
+        left: 16px;
+        right: 16px;
+        max-width: none;
+      }
+      .hero-title {
+        font-size: 32px;
+      }
+      .hero-to {
+        font-size: 15px;
+      }
+      .hero-subtitle {
+        font-size: 12px;
+      }
+      .love-counter-pill {
+        margin-top: 8px;
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+      .top-actions {
+        top: 12px;
+        right: 12px;
+        gap: 6px;
+      }
+      .icon-btn {
+        height: 36px;
+        padding: 0 11px;
+        font-size: 12px;
+      }
+      .icon-btn span.btn-label {
+        display: none;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .hint-chip {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body style="overscroll-behavior: auto;">
+  <canvas id="stage" width="1800" height="1344" style="width: 900px; height: 672px;"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Hero Greeting -->
+  <header class="hero-overlay" id="heroOverlay">
+    <div class="su7-badge">
+      <span class="su7-dot"></span>
+      <span id="badgeText">XIAOMI SU7 璀璨洋红 · EXCLUSIVE</span>
+    </div>
+    <h1 class="hero-title" id="displayTitle">Merry Christmas</h1>
+    <div class="hero-to">
+      <span id="displayTo">To  嘻嘻雨同学</span>
+    </div>
+    <p class="hero-subtitle" id="displaySubtitle">星河万里，不及你眼底微光 · 这一棵树只为你亮起</p>
+    <div class="love-counter-pill" id="loveCounterPill">
+      <span>与你相爱的第</span>
+      <strong id="loveDays">12</strong>
+      <span>天</span>
+    </div>
+  </header>
+
+  <!-- Top Right Quick Actions -->
+  <div class="top-actions">
+    <button class="icon-btn" id="musicBtn" type="button" title="圣诞八音盒">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+      <span class="btn-label" id="musicLabel">八音盒</span>
+    </button>
+    <button class="icon-btn" id="customizeBtn" type="button" title="定制专属告白">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+      <span class="btn-label">定制专属</span>
+    </button>
+    <button class="icon-btn" id="cinemaBtn" type="button" title="纯享车机全屏模式">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+      </svg>
+      <span class="btn-label">纯享模式</span>
+    </button>
+  </div>
+
+  <!-- Exit Cinema Mode Button -->
+  <button class="exit-cinema-btn" id="exitCinemaBtn" type="button" title="退出纯享模式">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
+    </svg>
+  </button>
+
+  <div class="hint-chip" id="hintChip">轻触屏幕任意处绽放爱心烟花 · 滑动旋转 3D 星河</div>
+
+  <!-- Bottom Control Dock -->
+  <nav class="bottom-dock" aria-label="专属圣诞控制栏">
+    <button class="dock-btn active" id="modeTreeBtn" type="button">✦ 星河圣诞树</button>
+    <button class="dock-btn" id="modeHeartBtn" type="button">♥ 心跳星河</button>
+    <button class="dock-btn" id="modeSaturnBtn" type="button">◎ 双星告白环</button>
+    <div class="dock-divider"></div>
+    <button class="dock-btn" id="fireworkBtn" type="button">✴ 烟花雨</button>
+    <button class="dock-btn" id="letterBtn" type="button">✉ 拆开情书</button>
+    <div class="dock-divider"></div>
+    <div class="theme-swatches" role="group" aria-label="SU7车漆主题">
+      <button class="swatch" data-theme="radiantPurple" title="SU7 霞光紫" style="background: linear-gradient(135deg, #c06cff, #ff85c0);"></button>
+      <button class="swatch active" data-theme="brilliantMagenta" title="SU7 璀璨洋红" style="background: linear-gradient(135deg, #ff3d9a, #ffb3d9);"></button>
+      <button class="swatch" data-theme="gulfBlue" title="SU7 海湾蓝" style="background: linear-gradient(135deg, #27d3ff, #80ffea);"></button>
+      <button class="swatch" data-theme="obsidianGold" title="SU7 曜石星金" style="background: linear-gradient(135deg, #ffcc5c, #ff8f5c);"></button>
+    </div>
+  </nav>
+
+  <!-- Love Letter Modal -->
+  <div class="modal-backdrop" id="letterModal">
+    <div class="letter-card">
+      <button class="modal-close" id="closeLetterBtn" type="button" aria-label="关闭">×</button>
+      <div class="letter-header">
+        <div class="letter-heart-icon">♥</div>
+        <div>
+          <div class="letter-title" id="letterModalTitle">To  嘻嘻雨同学 的专属圣诞信</div>
+          <div class="letter-date-sub" id="letterModalDate">我们相爱的第 12 天 · SU7 专属彩蛋</div>
+        </div>
+      </div>
+      <div class="letter-body" id="letterBodyText"></div>
+      <div class="letter-footer">
+        <span class="letter-sign" id="letterSignText">—— 永远偏爱你的那个人</span>
+        <button class="primary-btn" id="letterFireworkBtn" type="button">✴ 为你放一场烟花雨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize Modal -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="custom-card">
+      <button class="modal-close" id="closeCustomBtn" type="button" aria-label="关闭">×</button>
+      <h2 class="custom-heading">专属定制台 · 为她打造唯一款</h2>
+      <p class="custom-desc">改完实时生效；可一键导出专属单文件 HTML（直接上传 GitHub Pages 或你的服务器即可在 SU7 车机秒开）。</p>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="inputName">她的专属称呼</label>
+          <input id="inputName" type="text" maxlength="24" placeholder="例如：To 我的小公主">
+        </div>
+        <div class="form-field">
+          <label for="inputDate">在一起的纪念日</label>
+          <input id="inputDate" type="date">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="inputTitle">主标题（英文/中文）</label>
+          <input id="inputTitle" type="text" maxlength="32" placeholder="Merry Christmas">
+        </div>
+        <div class="form-field">
+          <label for="inputSign">你的落款</label>
+          <input id="inputSign" type="text" maxlength="24" placeholder="—— 永远爱你的我">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="inputSubtitle">副标题 / 告白短句</label>
+        <input id="inputSubtitle" type="text" maxlength="60" placeholder="星河万里，不及你眼底微光">
+      </div>
+
+      <div class="form-field">
+        <label for="inputLetter">专属情书正文（点击“拆开情书”时逐字浮现）</label>
+        <textarea id="inputLetter" maxlength="500" style="overscroll-behavior: auto;"></textarea>
+      </div>
+
+      <div class="custom-actions">
+        <button class="primary-btn" id="saveCustomBtn" type="button">✦ 保存并应用</button>
+        <button class="secondary-btn" id="copyLinkBtn" type="button">🔗 复制专属参数链接</button>
+        <button class="secondary-btn" id="exportHtmlBtn" type="button">⬇ 导出专属 HTML 文件</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. DEFAULT CONFIG (Replaced automatically on Export HTML)
+      // ============================================================
+      const DEFAULT_CONFIG = /*__SU7_CONFIG_START__*/{
+  "title": "Merry Christmas",
+  "toName": "To  嘻嘻雨同学",
+  "subtitle": "星河万里，不及你眼底微光 · 这一棵树只为你亮起",
+  "anniversary": "2026-12-05",
+  "signature": "—— 永远偏爱你的那个人",
+  "theme": "brilliantMagenta",
+  "letter": "亲爱的：\n\n别人车机里的圣诞树都是网上复制来的，但这一棵，是我专门为你点亮的星河。\n\n无论外面冬天多冷、路有多远，只要你坐进 SU7，打开这片星空，就想告诉你：我的偏爱和浪漫，永远只留给你一个人。\n\n圣诞快乐，我的女孩。今年、明年、以后的每一年，我都想牵着你的手一起看雪、看烟花。"
+}/*__SU7_CONFIG_END__*/;
+
+      const THEMES = {
+        radiantPurple: {
+          name: "SU7 霞光紫",
+          accent: "#d98cff",
+          accent2: "#ff85c0",
+          glow: "rgba(217, 140, 255, 0.45)",
+          bgTop: "#080416",
+          bgMid: "#0d0622",
+          bgBot: "#04020a",
+          palette: [
+            [236, 178, 255],
+            [204, 118, 255],
+            [255, 146, 206],
+            [255, 240, 252],
+            [155, 130, 255],
+            [255, 210, 170]
+          ],
+          ribbonA: [255, 215, 245],
+          ribbonB: [195, 130, 255],
+          heartCore: [255, 120, 198],
+          fireworkPalette: [
+            [255, 130, 210],
+            [215, 150, 255],
+            [255, 224, 165],
+            [160, 210, 255]
+          ]
+        },
+        brilliantMagenta: {
+          name: "SU7 璀璨洋红",
+          accent: "#ff5ca8",
+          accent2: "#ffb8dc",
+          glow: "rgba(255, 92, 168, 0.48)",
+          bgTop: "#140410",
+          bgMid: "#1e0718",
+          bgBot: "#070208",
+          palette: [
+            [255, 92, 168],
+            [255, 155, 205],
+            [255, 232, 244],
+            [238, 70, 145],
+            [255, 205, 155],
+            [255, 120, 180]
+          ],
+          ribbonA: [255, 232, 245],
+          ribbonB: [255, 100, 175],
+          heartCore: [255, 80, 155],
+          fireworkPalette: [
+            [255, 90, 165],
+            [255, 195, 225],
+            [255, 215, 145],
+            [240, 140, 255]
+          ]
+        },
+        gulfBlue: {
+          name: "SU7 海湾蓝",
+          accent: "#4ce2ff",
+          accent2: "#9bf7ff",
+          glow: "rgba(76, 226, 255, 0.46)",
+          bgTop: "#030c18",
+          bgMid: "#06182b",
+          bgBot: "#02060e",
+          palette: [
+            [70, 224, 255],
+            [140, 245, 255],
+            [235, 252, 255],
+            [90, 170, 255],
+            [170, 255, 230],
+            [255, 210, 235]
+          ],
+          ribbonA: [225, 252, 255],
+          ribbonB: [65, 215, 255],
+          heartCore: [110, 235, 255],
+          fireworkPalette: [
+            [80, 230, 255],
+            [170, 255, 235],
+            [255, 185, 225],
+            [255, 235, 175]
+          ]
+        },
+        obsidianGold: {
+          name: "SU7 曜石星金",
+          accent: "#ffd170",
+          accent2: "#ff9b6a",
+          glow: "rgba(255, 209, 112, 0.45)",
+          bgTop: "#110a04",
+          bgMid: "#1c1106",
+          bgBot: "#070402",
+          palette: [
+            [255, 212, 118],
+            [255, 170, 92],
+            [255, 246, 220],
+            [255, 130, 110],
+            [245, 192, 95],
+            [255, 228, 168]
+          ],
+          ribbonA: [255, 245, 215],
+          ribbonB: [255, 185, 95],
+          heartCore: [255, 150, 115],
+          fireworkPalette: [
+            [255, 215, 120],
+            [255, 145, 115],
+            [255, 242, 205],
+            [255, 175, 210]
+          ]
+        }
+      };
+
+      // Load config: URL hash > localStorage > DEFAULT_CONFIG
+      function loadConfig() {
+        let cfg = Object.assign({}, DEFAULT_CONFIG);
+        try {
+          const saved = localStorage.getItem('su7_xmas_cfg_v1');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && typeof parsed === 'object') cfg = Object.assign(cfg, parsed);
+          }
+        } catch (e) {}
+
+        try {
+          if (window.location.hash && window.location.hash.startsWith('#cfg=')) {
+            const b64 = window.location.hash.slice(5);
+            const jsonStr = decodeURIComponent(escape(atob(b64)));
+            const parsed = JSON.parse(jsonStr);
+            if (parsed && typeof parsed === 'object') cfg = Object.assign(cfg, parsed);
+          }
+        } catch (e) {}
+
+        if (!THEMES[cfg.theme]) cfg.theme = 'radiantPurple';
+        return cfg;
+      }
+
+      let config = loadConfig();
+      let currentTheme = THEMES[config.theme];
+      let currentMode = 'tree'; // 'tree' | 'heart' | 'saturn'
+      let morphProgress = 0;
+
+      // ============================================================
+      // 2. DOM ELEMENTS & UI SYNC
+      // ============================================================
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const displayTitle = document.getElementById('displayTitle');
+      const displayTo = document.getElementById('displayTo');
+      const displaySubtitle = document.getElementById('displaySubtitle');
+      const loveDaysEl = document.getElementById('loveDays');
+      const badgeText = document.getElementById('badgeText');
+      const toastEl = document.getElementById('toast');
+
+      const modeTreeBtn = document.getElementById('modeTreeBtn');
+      const modeHeartBtn = document.getElementById('modeHeartBtn');
+      const modeSaturnBtn = document.getElementById('modeSaturnBtn');
+      const fireworkBtn = document.getElementById('fireworkBtn');
+      const letterBtn = document.getElementById('letterBtn');
+      const musicBtn = document.getElementById('musicBtn');
+      const musicLabel = document.getElementById('musicLabel');
+      const customizeBtn = document.getElementById('customizeBtn');
+      const cinemaBtn = document.getElementById('cinemaBtn');
+      const exitCinemaBtn = document.getElementById('exitCinemaBtn');
+
+      const letterModal = document.getElementById('letterModal');
+      const closeLetterBtn = document.getElementById('closeLetterBtn');
+      const letterModalTitle = document.getElementById('letterModalTitle');
+      const letterModalDate = document.getElementById('letterModalDate');
+      const letterBodyText = document.getElementById('letterBodyText');
+      const letterSignText = document.getElementById('letterSignText');
+      const letterFireworkBtn = document.getElementById('letterFireworkBtn');
+
+      const customModal = document.getElementById('customModal');
+      const closeCustomBtn = document.getElementById('closeCustomBtn');
+      const inputName = document.getElementById('inputName');
+      const inputDate = document.getElementById('inputDate');
+      const inputTitle = document.getElementById('inputTitle');
+      const inputSign = document.getElementById('inputSign');
+      const inputSubtitle = document.getElementById('inputSubtitle');
+      const inputLetter = document.getElementById('inputLetter');
+      const saveCustomBtn = document.getElementById('saveCustomBtn');
+      const copyLinkBtn = document.getElementById('copyLinkBtn');
+      const exportHtmlBtn = document.getElementById('exportHtmlBtn');
+      const swatches = Array.from(document.querySelectorAll('.swatch'));
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      function computeLoveDays(dateStr) {
+        if (!dateStr) return 520;
+        const start = new Date(dateStr + 'T00:00:00');
+        if (isNaN(start.getTime())) return 520;
+        const now = new Date();
+        const diff = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+        return Math.max(1, diff + 1);
+      }
+
+      function applyThemeCSS(themeKey) {
+        config.theme = themeKey;
+        currentTheme = THEMES[themeKey] || THEMES.radiantPurple;
+        document.documentElement.style.setProperty('--accent', currentTheme.accent);
+        document.documentElement.style.setProperty('--accent-2', currentTheme.accent2);
+        document.documentElement.style.setProperty('--accent-glow', currentTheme.glow);
+        badgeText.textContent = 'XIAOMI ' + currentTheme.name + ' · EXCLUSIVE';
+        swatches.forEach(s => s.classList.toggle('active', s.dataset.theme === themeKey));
+        rebuildSpriteCache();
+        recolorParticles();
+      }
+
+      function syncUI() {
+        displayTitle.textContent = config.title || 'Merry Christmas';
+        displayTo.textContent = config.toName || 'To 我最爱的女孩';
+        displaySubtitle.textContent = config.subtitle || '';
+        const days = computeLoveDays(config.anniversary);
+        loveDaysEl.textContent = String(days);
+        letterModalTitle.textContent = (config.toName ? config.toName + ' 的专属圣诞信' : '写给最爱的你');
+        letterModalDate.textContent = '我们相爱的第 ' + days + ' 天 · SU7 专属彩蛋';
+        letterSignText.textContent = config.signature || '—— 永远爱你的我';
+        applyThemeCSS(config.theme);
+      }
+
+      // ============================================================
+      // 3. OFFSCREEN GLOW SPRITE CACHE (60fps Butter Smooth)
+      // ============================================================
+      let glowSprites = [];
+      let whiteStarSprite = null;
+      let heartSprite = null;
+
+      function createGlowSprite(r, g, b, size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const gctx = c.getContext('2d');
+        const half = size / 2;
+        const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
+        grad.addColorStop(0, `rgba(255, 255, 255, 1)`);
+        grad.addColorStop(0.2, `rgba(${r}, ${g}, ${b}, 0.92)`);
+        grad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, 0.32)`);
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      function createStarSprite(r, g, b) {
+        const size = 96;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const gctx = c.getContext('2d');
+        const half = size / 2;
+
+        // Soft aura
+        const grad = gctx.createRadialGradient(half, half, 0, half, half, half);
+        grad.addColorStop(0, 'rgba(255,255,255,1)');
+        grad.addColorStop(0.18, `rgba(${r},${g},${b},0.85)`);
+        grad.addColorStop(0.55, `rgba(${r},${g},${b},0.22)`);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, size, size);
+
+        // 4-point cross flare
+        gctx.save();
+        gctx.translate(half, half);
+        for (let i = 0; i < 2; i++) {
+          gctx.rotate(Math.PI / 2);
+          const lg = gctx.createLinearGradient(-half * 0.9, 0, half * 0.9, 0);
+          lg.addColorStop(0, 'rgba(255,255,255,0)');
+          lg.addColorStop(0.42, `rgba(${r},${g},${b},0.55)`);
+          lg.addColorStop(0.5, 'rgba(255,255,255,1)');
+          lg.addColorStop(0.58, `rgba(${r},${g},${b},0.55)`);
+          lg.addColorStop(1, 'rgba(255,255,255,0)');
+          gctx.fillStyle = lg;
+          gctx.beginPath();
+          gctx.ellipse(0, 0, half * 0.9, 2.2, 0, 0, Math.PI * 2);
+          gctx.fill();
+        }
+        gctx.restore();
+        return c;
+      }
+
+      function createHeartSprite(r, g, b) {
+        const size = 64;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const gctx = c.getContext('2d');
+        const half = size / 2;
+        const grad = gctx.createRadialGradient(half, half, 2, half, half, half);
+        grad.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, size, size);
+
+        gctx.save();
+        gctx.translate(half, half + 2);
+        gctx.scale(0.85, 0.85);
+        gctx.beginPath();
+        gctx.moveTo(0, 8);
+        gctx.bezierCurveTo(-18, -8, -16, -20, 0, -10);
+        gctx.bezierCurveTo(16, -20, 18, -8, 0, 8);
+        gctx.fillStyle = '#ffffff';
+        gctx.shadowColor = `rgb(${r},${g},${b})`;
+        gctx.shadowBlur = 12;
+        gctx.fill();
+        gctx.restore();
+        return c;
+      }
+
+      function rebuildSpriteCache() {
+        glowSprites = currentTheme.palette.map(rgb => createGlowSprite(rgb[0], rgb[1], rgb[2], 32));
+        whiteStarSprite = createStarSprite(
+          currentTheme.palette[0][0],
+          currentTheme.palette[0][1],
+          currentTheme.palette[0][2]
+        );
+        heartSprite = createHeartSprite(
+          currentTheme.heartCore[0],
+          currentTheme.heartCore[1],
+          currentTheme.heartCore[2]
+        );
+      }
+
+      // ============================================================
+      // 4. 3D GALAXY PARTICLE SYSTEM (Tree / Heart / Saturn Ring)
+      // ============================================================
+      const MAIN_COUNT = 2400;
+      const FLOOR_COUNT = 340;
+      const SNOW_COUNT = 130;
+      const BG_STAR_COUNT = 220;
+
+      const particles = [];
+      const floorParticles = [];
+      const snowParticles = [];
+      const bgStars = [];
+      const fireworks = [];
+      const trailSparks = [];
+
+      function initParticles() {
+        particles.length = 0;
+        const treeHeight = 370;
+        const maxRadius = 168;
+
+        for (let i = 0; i < MAIN_COUNT; i++) {
+          // --- 1. TREE TARGET ---
+          const isRibbon = i < 420;
+          const isOrnament = !isRibbon && i < 560;
+          let tx, ty, tz, size, colorIdx;
+
+          if (isRibbon) {
+            // Double helix luminous silk ribbon wrapping the tree
+            const strand = i % 2;
+            const u = (i / 420);
+            const turns = 5.5;
+            const angle = u * Math.PI * 2 * turns + strand * Math.PI;
+            const radius = (1 - u) * (maxRadius * 1.05) + 4;
+            const jitter = (Math.random() - 0.5) * 6;
+            tx = Math.cos(angle) * (radius + jitter);
+            tz = Math.sin(angle) * (radius + jitter);
+            ty = (u - 0.5) * treeHeight + (Math.random() - 0.5) * 5;
+            size = (1.9 + Math.random() * 1.6) * (1.05 - u * 0.45);
+            colorIdx = strand === 0 ? 3 : 0;
+          } else if (isOrnament) {
+            // Sparkling crystal ornaments
+            const u = Math.pow(Math.random(), 0.72);
+            const angle = Math.random() * Math.PI * 2;
+            const radius = (1 - u) * maxRadius * 0.98;
+            tx = Math.cos(angle) * radius;
+            tz = Math.sin(angle) * radius;
+            ty = (u - 0.5) * treeHeight;
+            size = (2.8 + Math.random() * 2.1) * (1.05 - u * 0.35);
+            colorIdx = 2 + (i % 4);
+          } else {
+            // Conifer tiered galaxy branches
+            const u = Math.pow(Math.random(), 0.56);
+            const tierWave = 1 + 0.14 * Math.sin(u * Math.PI * 14);
+            const shell = 0.35 + 0.65 * Math.sqrt(Math.random());
+            const angle = u * Math.PI * 16 + Math.random() * Math.PI * 2;
+            const radius = (1 - u) * maxRadius * tierWave * shell;
+            tx = Math.cos(angle) * radius;
+            tz = Math.sin(angle) * radius;
+            ty = (u - 0.5) * treeHeight + (Math.random() - 0.5) * 14;
+            size = (1.1 + Math.random() * 2.1) * (1.05 - u * 0.42);
+            colorIdx = Math.floor(Math.random() * 6);
+          }
+
+          // --- 2. 3D HEART TARGET ---
+          let hx, hy, hz;
+          if (i < MAIN_COUNT * 0.84) {
+            // Volumetric 3D parametric heart
+            const t = Math.random() * Math.PI * 2;
+            const layer = Math.pow(Math.random(), 0.45);
+            const px = 16 * Math.pow(Math.sin(t), 3);
+            const py = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            const scale = 10.6 * layer;
+            const depthThickness = (1 - Math.abs(layer - 0.5) * 1.1) * 54;
+            hx = px * scale;
+            hy = py * scale + 18;
+            hz = (Math.random() - 0.5) * 2 * depthThickness * (0.4 + 0.6 * Math.abs(Math.sin(t)));
+          } else {
+            // Orbiting romantic halo ring around the heart
+            const a = Math.random() * Math.PI * 2;
+            const r = 215 + (Math.random() - 0.5) * 44;
+            const tilt = 0.42;
+            const rx = Math.cos(a) * r;
+            const rz = Math.sin(a) * r;
+            hx = rx;
+            hy = rz * Math.sin(tilt) - 10 + (Math.random() - 0.5) * 10;
+            hz = rz * Math.cos(tilt);
+          }
+
+          // --- 3. SATURN DOUBLE-RING TREE TARGET ---
+          let sx, sy, sz;
+          if (i < MAIN_COUNT * 0.68) {
+            sx = tx * 0.88;
+            sy = ty * 0.92;
+            sz = tz * 0.88;
+          } else {
+            const ringIdx = i % 2;
+            const a = Math.random() * Math.PI * 2;
+            const r = ringIdx === 0
+              ? (185 + (Math.random() - 0.5) * 34)
+              : (238 + (Math.random() - 0.5) * 26);
+            const tilt = ringIdx === 0 ? 0.34 : -0.26;
+            const rx = Math.cos(a) * r;
+            const rz = Math.sin(a) * r;
+            sx = rx;
+            sy = rz * Math.sin(tilt) + (ringIdx === 0 ? -35 : 35);
+            sz = rz * Math.cos(tilt);
+          }
+
+          particles.push({
+            x: tx, y: ty, z: tz,
+            tx, ty, tz,
+            hx, hy, hz,
+            sx, sy, sz,
+            size,
+            baseSize: size,
+            colorIdx,
+            phase: Math.random() * Math.PI * 2,
+            twinkleSpeed: 1.6 + Math.random() * 3.0,
+            isOrnament,
+            isRibbon
+          });
+        }
+
+        // Galaxy floor spiral disk
+        floorParticles.length = 0;
+        for (let i = 0; i < FLOOR_COUNT; i++) {
+          const arm = i % 3;
+          const dist = 50 + Math.pow(Math.random(), 0.75) * 320;
+          const angle = arm * (Math.PI * 2 / 3) + dist * 0.015 + (Math.random() - 0.5) * 0.85;
+          floorParticles.push({
+            angle,
+            dist,
+            y: -195 + (Math.random() - 0.5) * 8,
+            size: 1.4 + Math.random() * 2.5,
+            colorIdx: Math.floor(Math.random() * 6),
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Snowflakes
+        snowParticles.length = 0;
+        for (let i = 0; i < SNOW_COUNT; i++) {
+          snowParticles.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 1.2 + Math.random() * 2.8,
+            vy: 0.4 + Math.random() * 1.1,
+            vx: (Math.random() - 0.5) * 0.45,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.25 + Math.random() * 0.6
+          });
+        }
+
+        // Deep background stars
+        bgStars.length = 0;
+        for (let i = 0; i < BG_STAR_COUNT; i++) {
+          bgStars.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: 0.6 + Math.random() * 1.6,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.8 + Math.random() * 2.2
+          });
+        }
+      }
+
+      function recolorParticles() {
+        for (let i = 0; i < particles.length; i++) {
+          if (!particles[i].isRibbon) {
+            particles[i].colorIdx = particles[i].colorIdx % glowSprites.length;
+          }
+        }
+      }
+
+      // ============================================================
+      // 5. INTERACTIVE FIREWORKS (Heart & Galaxy Bursts)
+      // ============================================================
+      function spawnFirework(screenX, screenY, forceHeart) {
+        const pal = currentTheme.fireworkPalette;
+        const rgb = pal[Math.floor(Math.random() * pal.length)];
+        const isHeart = forceHeart !== undefined ? forceHeart : Math.random() < 0.45;
+        const count = isHeart ? 56 : 64;
+        const sparks = [];
+
+        for (let i = 0; i < count; i++) {
+          let vx, vy;
+          if (isHeart) {
+            const t = (i / count) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            const spd = 0.16 + Math.random() * 0.04;
+            vx = hx * spd;
+            vy = hy * spd;
+          } else {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 1.2 + Math.random() * 3.8;
+            vx = Math.cos(a) * spd;
+            vy = Math.sin(a) * spd;
+          }
+          sparks.push({
+            x: screenX,
+            y: screenY,
+            vx,
+            vy,
+            alpha: 1,
+            decay: 0.012 + Math.random() * 0.011,
+            size: 2.2 + Math.random() * 2.4,
+            rgb
+          });
+        }
+        fireworks.push({ sparks });
+      }
+
+      let fireworkShowTimer = null;
+      function triggerFireworkShow() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        let shots = 0;
+        if (fireworkShowTimer) clearInterval(fireworkShowTimer);
+        const launch = () => {
+          const fx = w * (0.18 + Math.random() * 0.64);
+          const fy = h * (0.14 + Math.random() * 0.42);
+          spawnFirework(fx, fy, shots % 2 === 0);
+          shots++;
+          if (shots >= 9) {
+            clearInterval(fireworkShowTimer);
+            fireworkShowTimer = null;
+          }
+        };
+        launch();
+        fireworkShowTimer = setInterval(launch, 420);
+      }
+
+      // ============================================================
+      // 6. SYNTHESIZED WEB AUDIO CRYSTAL MUSIC BOX
+      // ============================================================
+      let audioCtx = null;
+      let musicPlaying = false;
+      let musicInterval = null;
+      let noteIndex = 0;
+
+      // "We Wish You a Merry Christmas" + dreamy lullaby cadence (Hz)
+      const MELODY = [
+        [392.00, 1], [523.25, 1], [523.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 0.5],
+        [440.00, 1], [440.00, 1], [440.00, 1], [587.33, 1], [587.33, 0.5], [659.25, 0.5],
+        [587.33, 0.5], [523.25, 0.5], [493.88, 1], [392.00, 1], [392.00, 1], [659.25, 1],
+        [659.25, 0.5], [698.46, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 1], [440.00, 1],
+        [392.00, 0.5], [392.00, 0.5], [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 2]
+      ];
+
+      function playChimeNote(freq, durSec) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overGain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 1.45);
+
+        overGain.gain.setValueAtTime(0.0001, now);
+        overGain.gain.exponentialRampToValueAtTime(0.024, now + 0.015);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + durSec * 0.7);
+
+        osc.connect(gain);
+        overtone.connect(overGain);
+        gain.connect(audioCtx.destination);
+        overGain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + durSec * 1.5);
+        overtone.stop(now + durSec * 0.8);
+      }
+
+      function scheduleNextNote() {
+        if (!musicPlaying) return;
+        const [freq, beats] = MELODY[noteIndex % MELODY.length];
+        const beatMs = 460;
+        playChimeNote(freq, (beats * beatMs) / 1000);
+        noteIndex++;
+        musicInterval = setTimeout(scheduleNextNote, beats * beatMs);
+      }
+
+      function toggleMusic() {
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {
+          showToast('当前环境不支持音频播放');
+          return;
+        }
+
+        musicPlaying = !musicPlaying;
+        musicBtn.classList.toggle('active', musicPlaying);
+        musicLabel.textContent = musicPlaying ? '播放中' : '八音盒';
+        if (musicPlaying) {
+          scheduleNextNote();
+          showToast('♪ 已开启圣诞水晶八音盒');
+        } else {
+          if (musicInterval) clearTimeout(musicInterval);
+          musicInterval = null;
+        }
+      }
+
+      // ============================================================
+      // 7. CAMERA, RESIZE & POINTER INTERACTION
+      // ============================================================
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      let rotY = 0;
+      let rotVelY = 0.0055;
+      let tiltX = 0.14;
+      let isDragging = false;
+      let pointerDownX = 0;
+      let pointerDownY = 0;
+      let lastPointerX = 0;
+      let pointerMoved = false;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        pointerMoved = false;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+        lastPointerX = e.clientX;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        lastPointerX = e.clientX;
+        if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 6) {
+          pointerMoved = true;
+        }
+        rotVelY = dx * 0.0045;
+        rotY += dx * 0.008;
+
+        // Stardust finger trail
+        const pal = currentTheme.palette;
+        const rgb = pal[Math.floor(Math.random() * pal.length)];
+        trailSparks.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4 - 0.4,
+          alpha: 0.95,
+          size: 3 + Math.random() * 3,
+          rgb
+        });
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (isDragging && !pointerMoved) {
+          spawnFirework(e.clientX, e.clientY);
+        }
+        isDragging = false;
+      });
+
+      // ============================================================
+      // 8. MAIN ANIMATION LOOP
+      // ============================================================
+      let animId = null;
+      let startTime = performance.now();
+      let autoFireworkCooldown = 0;
+
+      function render(now) {
+        const t = (now - startTime) * 0.001;
+
+        // Smooth camera inertia
+        if (!isDragging) {
+          rotY += rotVelY;
+          rotVelY += (0.0052 - rotVelY) * 0.04;
+        }
+
+        // Periodic ambient firework in sky
+        autoFireworkCooldown -= 0.016;
+        if (autoFireworkCooldown <= 0) {
+          autoFireworkCooldown = 3.2 + Math.random() * 2.8;
+          spawnFirework(
+            width * (0.14 + Math.random() * 0.72),
+            height * (0.12 + Math.random() * 0.34),
+            Math.random() < 0.35
+          );
+        }
+
+        // 1. Deep galaxy background gradient
+        const bgGrad = ctx.createRadialGradient(
+          width * 0.56, height * 0.45, 20,
+          width * 0.5, height * 0.5, Math.max(width, height) * 0.78
+        );
+        bgGrad.addColorStop(0, currentTheme.bgMid);
+        bgGrad.addColorStop(0.55, currentTheme.bgTop);
+        bgGrad.addColorStop(1, currentTheme.bgBot);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Deep twinkling background stars
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const a = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          ctx.fillStyle = `rgba(255, 248, 255, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Responsive 3D projection center (slightly right on wide SU7 screen to balance left greeting)
+        const isWide = width > 860;
+        const centerX = isWide ? width * 0.58 : width * 0.5;
+        const centerY = isWide ? height * 0.48 : height * 0.52;
+        const scaleFit = Math.min(width / (isWide ? 980 : 540), height / 640);
+        const fov = 720 * Math.max(0.68, Math.min(1.25, scaleFit));
+        const camDist = 660;
+
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(tiltX);
+        const sinX = Math.sin(tiltX);
+
+        // Heartbeat pulse factor in heart mode
+        const heartBeat = currentMode === 'heart'
+          ? 1 + 0.055 * Math.pow(Math.max(0, Math.sin(t * 3.1)), 4)
+          : 1;
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        // 3. Floor Galaxy Nebula Disk (visible in tree & saturn modes)
+        if (currentMode !== 'heart') {
+          for (let i = 0; i < floorParticles.length; i++) {
+            const fp = floorParticles[i];
+            const ang = fp.angle + t * 0.14;
+            const fx = Math.cos(ang) * fp.dist;
+            const fz = Math.sin(ang) * fp.dist;
+            const fy = fp.y;
+
+            const rx = fx * cosY - fz * sinY;
+            const rz0 = fx * sinY + fz * cosY;
+            const ry = fy * cosX - rz0 * sinX;
+            const rz = fy * sinX + rz0 * cosX;
+
+            const depth = camDist + rz;
+            if (depth <= 60) continue;
+            const p = fov / depth;
+            const sx = centerX + rx * p;
+            const sy = centerY - ry * p;
+            const twinkle = 0.45 + 0.55 * Math.sin(t * 2.2 + fp.phase);
+            const drawSize = fp.size * p * 3.6;
+
+            ctx.globalAlpha = Math.min(0.65, twinkle * 0.55);
+            const sprite = glowSprites[fp.colorIdx % glowSprites.length];
+            ctx.drawImage(sprite, sx - drawSize / 2, sy - drawSize / 2, drawSize, drawSize);
+          }
+        }
+
+        // 4. Main 3D Particles (Morph smoothly between tree / heart / saturn)
+        const lerpRate = 0.065;
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          let targetX, targetY, targetZ;
+          if (currentMode === 'heart') {
+            targetX = pt.hx * heartBeat;
+            targetY = pt.hy * heartBeat;
+            targetZ = pt.hz * heartBeat;
+          } else if (currentMode === 'saturn') {
+            targetX = pt.sx;
+            targetY = pt.sy;
+            targetZ = pt.sz;
+          } else {
+            targetX = pt.tx;
+            targetY = pt.ty;
+            targetZ = pt.tz;
+          }
+
+          pt.x += (targetX - pt.x) * lerpRate;
+          pt.y += (targetY - pt.y) * lerpRate;
+          pt.z += (targetZ - pt.z) * lerpRate;
+
+          // Gentle floating shimmer
+          const floatY = Math.sin(t * 1.4 + pt.phase) * 2.2;
+          const x = pt.x;
+          const y = pt.y + floatY;
+          const z = pt.z;
+
+          const rx = x * cosY - z * sinY;
+          const rz0 = x * sinY + z * cosY;
+          const ry = y * cosX - rz0 * sinX;
+          const rz = y * sinX + rz0 * cosX;
+
+          const depth = camDist + rz;
+          if (depth <= 60) continue;
+          const p = fov / depth;
+          const sx = centerX + rx * p;
+          const sy = centerY - ry * p;
+
+          const twinkle = 0.52 + 0.48 * Math.sin(t * pt.twinkleSpeed + pt.phase);
+          const depthAlpha = Math.max(0.18, Math.min(1, (depth - 220) / 520));
+          const drawSize = pt.baseSize * p * (pt.isOrnament ? 3.8 : 2.75) * (0.85 + 0.25 * twinkle);
+
+          ctx.globalAlpha = Math.min(0.92, twinkle * depthAlpha * (pt.isRibbon ? 0.86 : 0.76));
+          const sprite = glowSprites[pt.colorIdx % glowSprites.length];
+          ctx.drawImage(sprite, sx - drawSize / 2, sy - drawSize / 2, drawSize, drawSize);
+        }
+
+        // 5. Crowning Crystal Star-Heart at Top of Tree
+        if (currentMode !== 'heart') {
+          const topY = currentMode === 'saturn' ? 182 : 196;
+          const ry = topY * cosX;
+          const rz = topY * sinX;
+          const p = fov / (camDist + rz);
+          const sx = centerX;
+          const sy = centerY - ry * p;
+          const pulse = 1 + 0.14 * Math.sin(t * 3.2);
+          const starSize = 86 * p * pulse;
+
+          ctx.globalAlpha = 0.96;
+          ctx.drawImage(whiteStarSprite, sx - starSize / 2, sy - starSize / 2, starSize, starSize);
+          const hSize = 36 * p * pulse;
+          ctx.drawImage(heartSprite, sx - hSize / 2, sy - hSize / 2, hSize, hSize);
+        } else {
+          // Heart mode glowing core aura
+          const coreSize = 140 * heartBeat;
+          ctx.globalAlpha = 0.38;
+          ctx.drawImage(whiteStarSprite, centerX - coreSize / 2, centerY - coreSize / 2 - 14, coreSize, coreSize);
+        }
+
+        // 6. Fireworks
+        for (let f = fireworks.length - 1; f >= 0; f--) {
+          const fw = fireworks[f];
+          let alive = 0;
+          for (let i = 0; i < fw.sparks.length; i++) {
+            const sp = fw.sparks[i];
+            sp.x += sp.vx;
+            sp.y += sp.vy;
+            sp.vx *= 0.975;
+            sp.vy = sp.vy * 0.975 + 0.032;
+            sp.alpha -= sp.decay;
+            if (sp.alpha > 0.02) {
+              alive++;
+              ctx.globalAlpha = sp.alpha;
+              ctx.fillStyle = `rgb(${sp.rgb[0]}, ${sp.rgb[1]}, ${sp.rgb[2]})`;
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, sp.size * sp.alpha + 0.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          if (alive === 0) fireworks.splice(f, 1);
+        }
+
+        // 7. Finger Stardust Trail
+        for (let i = trailSparks.length - 1; i >= 0; i--) {
+          const sp = trailSparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.alpha -= 0.03;
+          if (sp.alpha <= 0.02) {
+            trailSparks.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = sp.alpha;
+          ctx.fillStyle = `rgb(${sp.rgb[0]}, ${sp.rgb[1]}, ${sp.rgb[2]})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * sp.alpha, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 8. Gentle Falling Snow
+        ctx.globalCompositeOperation = 'source-over';
+        for (let i = 0; i < snowParticles.length; i++) {
+          const sn = snowParticles[i];
+          sn.y += sn.vy;
+          sn.x += sn.vx + Math.sin(t * 0.9 + sn.phase) * 0.35;
+          if (sn.y > height + 10) {
+            sn.y = -10;
+            sn.x = Math.random() * width;
+          }
+          if (sn.x > width + 10) sn.x = -10;
+          if (sn.x < -10) sn.x = width + 10;
+
+          ctx.globalAlpha = sn.alpha;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sn.x, sn.y, sn.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+        animId = requestAnimationFrame(render);
+      }
+
+      // ============================================================
+      // 9. CONTROLS, MODALS & EXPORT LOGIC
+      // ============================================================
+      function setMode(mode) {
+        currentMode = mode;
+        modeTreeBtn.classList.toggle('active', mode === 'tree');
+        modeHeartBtn.classList.toggle('active', mode === 'heart');
+        modeSaturnBtn.classList.toggle('active', mode === 'saturn');
+        if (mode === 'heart') {
+          spawnFirework(width * 0.55, height * 0.25, true);
+        }
+      }
+
+      modeTreeBtn.addEventListener('click', () => setMode('tree'));
+      modeHeartBtn.addEventListener('click', () => setMode('heart'));
+      modeSaturnBtn.addEventListener('click', () => setMode('saturn'));
+
+      fireworkBtn.addEventListener('click', () => {
+        triggerFireworkShow();
+        showToast('✴ 专属告白烟花雨已绽放');
+      });
+
+      musicBtn.addEventListener('click', toggleMusic);
+
+      cinemaBtn.addEventListener('click', () => {
+        document.body.classList.add('cinema-mode');
+        showToast('已进入纯享车机模式 · 点击右下角退出');
+      });
+
+      exitCinemaBtn.addEventListener('click', () => {
+        document.body.classList.remove('cinema-mode');
+      });
+
+      swatches.forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyThemeCSS(btn.dataset.theme);
+          try {
+            localStorage.setItem('su7_xmas_cfg_v1', JSON.stringify(config));
+          } catch (e) {}
+          showToast('已切换至 ' + THEMES[btn.dataset.theme].name);
+        });
+      });
+
+      // Love Letter Typewriter
+      let typeTimer = null;
+      function openLetterModal() {
+        letterModal.classList.add('open');
+        const fullText = config.letter || '';
+        letterBodyText.textContent = '';
+        let idx = 0;
+        if (typeTimer) clearInterval(typeTimer);
+        typeTimer = setInterval(() => {
+          idx += 2;
+          letterBodyText.textContent = fullText.slice(0, idx);
+          if (idx >= fullText.length) {
+            clearInterval(typeTimer);
+            typeTimer = null;
+          }
+        }, 28);
+      }
+
+      function closeLetterModal() {
+        letterModal.classList.remove('open');
+        if (typeTimer) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }
+
+      letterBtn.addEventListener('click', openLetterModal);
+      closeLetterBtn.addEventListener('click', closeLetterModal);
+      letterModal.addEventListener('click', (e) => {
+        if (e.target === letterModal) closeLetterModal();
+      });
+
+      letterFireworkBtn.addEventListener('click', () => {
+        closeLetterModal();
+        setMode('heart');
+        triggerFireworkShow();
+        showToast('♥ 心跳星河 + 烟花雨已为她点亮');
+      });
+
+      // Customizer Modal
+      function openCustomModal() {
+        inputName.value = config.toName || '';
+        inputDate.value = config.anniversary || '';
+        inputTitle.value = config.title || '';
+        inputSign.value = config.signature || '';
+        inputSubtitle.value = config.subtitle || '';
+        inputLetter.value = config.letter || '';
+        customModal.classList.add('open');
+      }
+
+      function closeCustomModal() {
+        customModal.classList.remove('open');
+      }
+
+      function readFormIntoConfig() {
+        config.toName = inputName.value.trim() || 'To 我最爱的女孩';
+        config.anniversary = inputDate.value || '2025-07-15';
+        config.title = inputTitle.value.trim() || 'Merry Christmas';
+        config.signature = inputSign.value.trim() || '—— 永远偏爱你的那个人';
+        config.subtitle = inputSubtitle.value.trim() || '星河万里，不及你眼底微光';
+        config.letter = inputLetter.value.trim() || DEFAULT_CONFIG.letter;
+        try {
+          localStorage.setItem('su7_xmas_cfg_v1', JSON.stringify(config));
+        } catch (e) {}
+        syncUI();
+      }
+
+      customizeBtn.addEventListener('click', openCustomModal);
+      closeCustomBtn.addEventListener('click', closeCustomModal);
+      customModal.addEventListener('click', (e) => {
+        if (e.target === customModal) closeCustomModal();
+      });
+
+      saveCustomBtn.addEventListener('click', () => {
+        readFormIntoConfig();
+        closeCustomModal();
+        triggerFireworkShow();
+        showToast('✦ 专属定制已生效！');
+      });
+
+      copyLinkBtn.addEventListener('click', () => {
+        readFormIntoConfig();
+        try {
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(config))));
+          const baseUrl = window.location.href.split('#')[0];
+          const shareUrl = baseUrl + '#cfg=' + encoded;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(() => {
+              showToast('🔗 已复制专属链接（部署后可用）');
+            }).catch(() => fallbackCopy(shareUrl));
+          } else {
+            fallbackCopy(shareUrl);
+          }
+        } catch (e) {
+          showToast('链接生成失败，请使用导出 HTML');
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('🔗 已复制专属链接');
+        } catch (e) {
+          showToast('复制受限，请直接导出 HTML');
+        }
+        document.body.removeChild(ta);
+      }
+
+      exportHtmlBtn.addEventListener('click', () => {
+        readFormIntoConfig();
+        try {
+          let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const markerRe = /\/\*__SU7_CONFIG_START__\*\/[\s\S]*?\/\*__SU7_CONFIG_END__\*\//;
+          const serialized = '/*__SU7_CONFIG_START__*/' + JSON.stringify(config, null, 2) + '/*__SU7_CONFIG_END__*/';
+          html = html.replace(markerRe, serialized);
+          // Ensure modals are closed in exported copy
+          html = html.replace(/class="modal-backdrop"/g, 'class="modal-backdrop"');
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'su7-christmas-for-her.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('⬇ 已导出专属 index.html，可直接部署到车机！');
+        } catch (e) {
+          showToast('导出失败，请重试');
+        }
+      });
+
+      // Keyboard shortcut: Esc closes modals or cinema mode
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLetterModal();
+          closeCustomModal();
+          document.body.classList.remove('cinema-mode');
+        }
+      });
+
+      // ============================================================
+      // 10. BOOTSTRAP
+      // ============================================================
+      window.addEventListener('resize', resize);
+      window.addEventListener('load', () => {
+        resize();
+        rebuildSpriteCache();
+        initParticles();
+        syncUI();
+        // Immediate opening spark firework
+        spawnFirework(width * 0.74, height * 0.24, true);
+        setTimeout(() => spawnFirework(width * 0.38, height * 0.22, false), 550);
+        if (animId) cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(render);
+      });
+    })();
+  </script>
+
+</body></html>
