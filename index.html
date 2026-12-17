@@ -667,8 +667,8 @@
       <span id="badgeText">XIAOMI SU7 璀璨洋红 · EXCLUSIVE</span>
     </div>
     <h1 class="hero-title" id="displayTitle">Merry Christmas</h1>
-    <div class="hero-to">
-      <span id="displayTo">To  嘻嘻雨同学</span>
+    <div class="hero-to" hidden>
+      <span id="displayTo"></span>
     </div>
     <p class="hero-subtitle" id="displaySubtitle">星河万里，不及你眼底微光 · 这一棵树只为你亮起</p>
   </header>
@@ -731,7 +731,7 @@
       <div class="letter-header">
         <div class="letter-heart-icon">♥</div>
         <div>
-          <div class="letter-title" id="letterModalTitle">To  嘻嘻雨同学 的专属圣诞信</div>
+          <div class="letter-title" id="letterModalTitle">写给最爱的你</div>
           <div class="letter-date-sub" id="letterModalDate">我们相爱的第 12 天 · SU7 专属彩蛋</div>
         </div>
       </div>
@@ -801,7 +801,7 @@
       // ============================================================
       const DEFAULT_CONFIG = /*__SU7_CONFIG_START__*/{
   "title": "Merry Christmas",
-  "toName": "To  嘻嘻雨同学",
+  "toName": "",
   "subtitle": "星河万里，不及你眼底微光 · 这一棵树只为你亮起",
   "anniversary": "2026-12-05",
   "signature": "—— 永远偏爱你的那个人",
@@ -937,6 +937,7 @@
         } catch (e) {}
 
         if (!THEMES[cfg.theme]) cfg.theme = 'radiantPurple';
+        if (/^To\s*\u563b\u563b\u96e8\u540c\u5b66$/i.test(cfg.toName)) cfg.toName = '';
         return cfg;
       }
 
@@ -1020,7 +1021,8 @@
 
       function syncUI() {
         displayTitle.textContent = config.title || 'Merry Christmas';
-        displayTo.textContent = config.toName || 'To 我最爱的女孩';
+        displayTo.textContent = config.toName || '';
+        displayTo.parentElement.hidden = !config.toName;
         displaySubtitle.textContent = config.subtitle || '';
         const days = computeLoveDays(config.anniversary);
         letterModalTitle.textContent = (config.toName ? config.toName + ' 的专属圣诞信' : '写给最爱的你');
@@ -1851,7 +1853,7 @@
       }
 
       function readFormIntoConfig() {
-        config.toName = inputName.value.trim() || 'To 我最爱的女孩';
+        config.toName = inputName.value.trim();
         config.anniversary = inputDate.value || '2025-07-15';
         config.title = inputTitle.value.trim() || 'Merry Christmas';
         config.signature = inputSign.value.trim() || '—— 永远偏爱你的那个人';
